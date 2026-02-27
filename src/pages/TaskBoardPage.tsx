@@ -1,17 +1,64 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
+import { TaskProvider } from "@/context/TaskContext";
+import { TaskBoard } from "@/components/task/TaskBoard";
+import { Button } from "@/components/ui/button";
+import { TaskModal } from "@/components/task/TaskModal";
+import type { TaskFormData } from "@/types/task";
+import { useTaskContext } from "@/context/TaskContext";
 
 function TaskManagerContent() {
+  const { dispatch, state } = useTaskContext();
+  const [modalOpen, setModalOpen] = useState(false);
+
+  const handleSubmit = (data: TaskFormData) => {
+    dispatch({ type: "ADD_TASK", payload: data });
+  };
+
   return (
     <div className="min-h-screen bg-background">
-      <h1>Hello World</h1>
+      <header className="border-b bg-card/80 backdrop-blur-sm sticky top-0 z-10">
+        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-foreground">
+                Task Manager
+              </h1>
+              <p className="text-sm text-muted-foreground mt-0.5">
+                {state.tasks.length} task{state.tasks.length !== 1 ? "s" : ""}{" "}
+                total
+              </p>
+            </div>
+            <Button
+              onClick={() => setModalOpen(true)}
+              size="sm"
+              className="gap-1.5"
+            >
+              <Plus className="h-4 w-4" />
+              New Task
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <TaskBoard />
+      </main>
+
+      <TaskModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onSubmit={handleSubmit}
+      />
     </div>
   );
 }
 
 const TaskBoardPage = () => {
   return (
-    <TaskManagerContent />
+    <TaskProvider>
+      <TaskManagerContent />
+    </TaskProvider>
   );
 };
 

@@ -1,0 +1,88 @@
+import { useState, useCallback } from "react";
+import { DragDropContext, type DropResult } from "@hello-pangea/dnd";
+import { useTaskContext } from "@/context/TaskContext";
+import type { Task, TaskStage, TaskFormData } from "@/types/task";
+import { STAGES, TaskActionType } from "@/types/task";
+import { TaskColumn } from "./TaskColumn";
+import { TaskModal } from "./TaskModal";
+
+export function TaskBoard() {
+  const { dispatch, getTasksByStage } = useTaskContext();
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [defaultStage, setDefaultStage] = useState<TaskStage>("pending");
+
+  const handleDragEnd = useCallback(
+    (result: DropResult) => {
+      const { source, destination, draggableId } = result;
+      if (!destination) return;
+      if (source.droppableId === destination.droppableId && source.index === destination.index) return;
+
+      const sourceStage = source.droppableId as TaskStage;
+      const destStage = destination.droppableId as TaskStage;
+
+      if (sourceStage === destStage) {
+        dispatch({
+          type: TaskActionType.REORDER_TASKS,
+          payload: { stage: sourceStage, startIndex: source.index, endIndex: destination.index },
+        });
+      } else {
+        dispatch({
+          type: TaskActionType.MOVE_TASK,
+          payload: { taskId: draggableId, newStage: destStage, newIndex: destination.index },
+        });
+      }
+    },
+    [dispatch]
+  );
+
+  const handleAddTask = useCallback((stage: TaskStage) => {
+    setEditingTask(null);
+    setDefaultStage(stage);
+    setModalOpen(true);
+  }, []);
+
+  const handleEditTask = useCallback((task: Task) => {
+    setEditingTask(task);
+    setDefaultStage(task.stage);
+    setModalOpen(true);
+  }, []);
+
+  const handleModalSubmit = useCallback(
+    (data: TaskFormData) => {
+      if (editingTask) {
+        dispatch({ type: TaskActionType.UPDATE_TASK, payload: { id: editingTask.id, updates: data } });
+      } else {
+        dispatch({ type: TaskActionType.ADD_TASK, payload: data });
+      }
+    },
+    [dispatch, editingTask]
+  );
+
+  return (
+    <>
+      <DragDropContext onDragEnd={handleDragEnd}>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
+          {STAGES.map((stage) => (
+            <TaskColumn
+              key={stage}
+              stage={stage}
+              tasks={getTasksByStage(stage)}
+              onAddTask={handleAddTask}
+              onEditTask={handleEditTask}
+            />
+          ))}
+        </div>
+      </DragDropContext>
+
+      <TaskModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onSubmit={handleModalSubmit}
+        task={editingTask}
+        defaultStage={defaultStage}
+      />
+    </>
+  );
+}

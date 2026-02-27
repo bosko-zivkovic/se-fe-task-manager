@@ -1,18 +1,23 @@
-import { Plus } from "lucide-react";
-import { useState } from "react";
 import { TaskProvider } from "@/context/TaskContext";
 import { TaskBoard } from "@/components/task/TaskBoard";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useState } from "react";
 import { TaskModal } from "@/components/task/TaskModal";
-import type { TaskFormData } from "@/types/task";
+import { TaskActionType, type TaskFormData } from "@/types/task";
 import { useTaskContext } from "@/context/TaskContext";
+import { toast } from "@/hooks/use-toast";
 
 function TaskManagerContent() {
   const { dispatch, state } = useTaskContext();
   const [modalOpen, setModalOpen] = useState(false);
 
   const handleSubmit = (data: TaskFormData) => {
-    dispatch({ type: "ADD_TASK", payload: data });
+    dispatch({ type: TaskActionType.ADD_TASK, payload: data });
+    toast({
+      title: "Task created",
+      description: `"${data.title}" has been added.`,
+    });
   };
 
   return (
@@ -54,7 +59,7 @@ function TaskManagerContent() {
   );
 }
 
-const TaskBoardPage = () => {
+const Index = () => {
   return (
     <TaskProvider>
       <TaskManagerContent />
@@ -62,4 +67,4 @@ const TaskBoardPage = () => {
   );
 };
 
-export default TaskBoardPage;
+export default Index;

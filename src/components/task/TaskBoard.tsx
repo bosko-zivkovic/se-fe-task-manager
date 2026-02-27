@@ -2,6 +2,7 @@ import { useState, useCallback } from "react";
 import { DragDropContext, type DropResult } from "@hello-pangea/dnd";
 import { useTaskContext } from "@/context/TaskContext";
 import type { Task, TaskStage, TaskFormData } from "@/types/task";
+import { toast } from "@/hooks/use-toast";
 import { STAGES, TaskActionType } from "@/types/task";
 import { TaskColumn } from "./TaskColumn";
 import { TaskModal } from "./TaskModal";
@@ -77,8 +78,16 @@ export function TaskBoard() {
           type: TaskActionType.UPDATE_TASK,
           payload: { id: editingTask.id, updates: data },
         });
+        toast({
+          title: "Task updated",
+          description: `"${data.title}" has been updated.`,
+        });
       } else {
         dispatch({ type: TaskActionType.ADD_TASK, payload: data });
+        toast({
+          title: "Task created",
+          description: `"${data.title}" has been added.`,
+        });
       }
     },
     [dispatch, editingTask],
@@ -89,6 +98,11 @@ export function TaskBoard() {
       dispatch({
         type: TaskActionType.DELETE_TASK,
         payload: { id: taskToDelete.id },
+      });
+      toast({
+        title: "Task deleted",
+        description: `"${taskToDelete.title}" has been removed.`,
+        variant: "destructive",
       });
     }
     setDeleteDialogOpen(false);

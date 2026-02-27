@@ -7,10 +7,13 @@ interface TaskCardProps {
   task: Task;
   index: number;
   onEdit: (task: Task) => void;
+  onDelete: (task: Task) => void;
 }
 
-export function TaskCard({ task, index, onEdit }: TaskCardProps) {
-  const timeAgo = formatDistanceToNow(new Date(task.updatedAt), { addSuffix: true });
+export function TaskCard({ task, index, onEdit, onDelete }: TaskCardProps) {
+  const timeAgo = formatDistanceToNow(new Date(task.updatedAt), {
+    addSuffix: true,
+  });
 
   return (
     <Draggable draggableId={task.id} index={index}>
@@ -19,7 +22,9 @@ export function TaskCard({ task, index, onEdit }: TaskCardProps) {
           ref={provided.innerRef}
           {...provided.draggableProps}
           className={`group rounded-lg border bg-card p-4 shadow-sm transition-all ${
-            snapshot.isDragging ? "shadow-lg ring-2 ring-primary/30 rotate-1" : "hover:shadow-md"
+            snapshot.isDragging
+              ? "shadow-lg ring-2 ring-primary/30 rotate-1"
+              : "hover:shadow-md"
           }`}
         >
           <div className="flex items-start gap-2">
@@ -30,7 +35,9 @@ export function TaskCard({ task, index, onEdit }: TaskCardProps) {
               <GripVertical className="h-4 w-4" />
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-card-foreground truncate">{task.title}</h3>
+              <h3 className="font-semibold text-card-foreground truncate">
+                {task.title}
+              </h3>
               {task.description && (
                 <p className="mt-1 text-sm text-muted-foreground line-clamp-3">
                   {task.description}
@@ -45,6 +52,13 @@ export function TaskCard({ task, index, onEdit }: TaskCardProps) {
                 aria-label="Edit task"
               >
                 <Pencil className="h-3.5 w-3.5" />
+              </button>
+              <button
+                onClick={() => onDelete(task)}
+                className="rounded-md p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
+                aria-label="Delete task"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>

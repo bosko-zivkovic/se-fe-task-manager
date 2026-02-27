@@ -9,6 +9,7 @@ interface TaskColumnProps {
   tasks: Task[];
   onAddTask: (stage: TaskStage) => void;
   onEditTask: (task: Task) => void;
+  onDeleteTask: (task: Task) => void;
 }
 
 const stageStyles: Record<TaskStage, string> = {
@@ -23,17 +24,27 @@ const badgeStyles: Record<TaskStage, string> = {
   completed: "bg-done/10 text-done",
 };
 
-export function TaskColumn({ stage, tasks, onAddTask, onEditTask }: TaskColumnProps) {
+export function TaskColumn({
+  stage,
+  tasks,
+  onAddTask,
+  onEditTask,
+  onDeleteTask,
+}: TaskColumnProps) {
   const config = STAGE_CONFIG[stage];
 
   return (
-    <div className={`flex flex-col rounded-xl border border-t-4 bg-muted/30 ${stageStyles[stage]}`}>
+    <div
+      className={`flex flex-col rounded-xl border border-t-4 bg-muted/30 ${stageStyles[stage]}`}
+    >
       {/* Header */}
       <div className="flex items-center justify-between p-4 pb-2">
         <div className="flex items-center gap-2">
           <span className="text-lg">{config.emoji}</span>
           <h2 className="font-bold text-foreground">{config.label}</h2>
-          <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${badgeStyles[stage]}`}>
+          <span
+            className={`rounded-full px-2 py-0.5 text-xs font-medium ${badgeStyles[stage]}`}
+          >
             {tasks.length}
           </span>
         </div>
@@ -62,6 +73,7 @@ export function TaskColumn({ stage, tasks, onAddTask, onEditTask }: TaskColumnPr
                 task={task}
                 index={index}
                 onEdit={onEditTask}
+                onDelete={onDeleteTask}
               />
             ))}
             {provided.placeholder}
